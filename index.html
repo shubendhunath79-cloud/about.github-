@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitCraft — The Ultimate Git & GitHub Masterclass Encyclopedia</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        github: {
+                            bg: '#0d1117',
+                            card: '#161b22',
+                            border: '#30363d',
+                            accent: '#238636',
+                            accentHover: '#2ea043',
+                            text: '#c9d1d9',
+                            muted: '#8b949e',
+                            link: '#58a6ff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['Fira Code', 'JetBrains Mono', 'Menlo', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        code, pre { font-family: 'Fira Code', monospace; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b949e; }
+        .glass-panel {
+            background: rgba(22, 27, 34, 0.75);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-[#0d1117] text-[#c9d1d9] min-h-screen flex flex-col antialiased selection:bg-[#58a6ff]/30 selection:text-[#58a6ff]">
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-[#30363d] bg-[#0d1117]/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <button id="sidebar-toggle" class="md:hidden p-2 rounded-lg hover:bg-[#161b22] text-[#8b949e] hover:text-white transition-colors" aria-label="Toggle Sidebar">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <div class="flex items-center space-x-2 cursor-pointer" onclick="switchView('encyclopedia')">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#238636] to-[#2ea043] flex items-center justify-center text-white shadow-lg shadow-green-900/20">
+                        <i data-lucide="git-branch" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight text-white flex items-center gap-2">
+                            GitCraft <span class="text-xs px-2 py-0.5 rounded-full bg-[#238636]/20 text-[#2ea043] border border-[#238636]/30 font-medium">Pro Masterclass</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Quick Actions -->
+            <div class="flex items-center space-x-3">
+                <div class="relative hidden sm:block w-64 md:w-80">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8b949e]"></i>
+                    <input type="text" id="global-search" placeholder="Search commands, workflows, concepts..." 
+                        class="w-full bg-[#161b22] border border-[#30363d] rounded-lg pl-9 pr-4 py-1.5 text-sm text-white placeholder-[#8b949e] focus:outline-none focus:border-[#58a6ff] focus:ring-1 focus:ring-[#58a6ff] transition-all">
+                </div>
+
+                <button onclick="switchView('tools')" id="tools-nav-btn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#161b22] border border-[#30363d] text-sm font-medium hover:border-[#58a6ff] text-white transition-all">
+                    <i data-lucide="wrench" class="w-4 h-4 text-[#58a6ff]"></i>
+                    <span class="hidden md:inline">Pro Toolkits</span>
+                </button>
+
+                <div class="flex items-center bg-[#161b22] border border-[#30363d] rounded-lg px-2.5 py-1.5 text-xs text-[#8b949e]">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#2ea043] mr-1.5"></i>
+                    <span id="progress-counter" class="font-semibold text-white">0/15</span> completed
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 w-72 bg-[#0d1117] md:bg-transparent border-r border-[#30363d] transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col h-[calc(100vh-4rem)] md:h-auto overflow-y-auto p-4 shrink-0">
+            <div class="mb-4">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#8b949e] mb-2 px-2">Navigation</div>
+                <button onclick="switchView('encyclopedia')" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors sidebar-tab active" data-view="encyclopedia">
+                    <i data-lucide="book-open" class="w-4 h-4 text-[#58a6ff]"></i>
+                    <span>Masterclass Chapters</span>
+                </button>
+                <button onclick="switchView('tools')" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors sidebar-tab mt-1 text-[#8b949e] hover:text-white hover:bg-[#161b22]" data-view="tools">
+                    <i data-lucide="cpu" class="w-4 h-4 text-[#a371f7]"></i>
+                    <span>Interactive Pro Tools</span>
+                </button>
+            </div>
+
+            <div class="border-t border-[#30363d] my-3"></div>
+
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#8b949e] mb-2 px-2 flex justify-between items-center">
+                <span>Curriculum</span>
+                <span id="level-filter-badge" class="text-[10px] bg-[#30363d] px-1.5 py-0.5 rounded text-white">All Levels</span>
+            </div>
+
+            <!-- Difficulty Filter buttons -->
+            <div class="grid grid-cols-3 gap-1 px-1 mb-3">
+                <button onclick="filterLevel('all')" class="text-xs py-1 rounded bg-[#161b22] border border-[#30363d] hover:border-[#58a6ff] text-white transition-all level-btn active-level" data-level="all">All</button>
+                <button onclick="filterLevel('Beginner')" class="text-xs py-1 rounded bg-[#161b22] border border-[#30363d] hover:border-[#2ea043] text-[#2ea043] transition-all level-btn" data-level="Beginner">Beginner</button>
+                <button onclick="filterLevel('Advanced')" class="text-xs py-1 rounded bg-[#161b22] border border-[#30363d] hover:border-[#a371f7] text-[#a371f7] transition-all level-btn" data-level="Advanced">Pro</button>
+            </div>
+
+            <nav id="article-nav-list" class="space-y-1 pb-10">
+                <!-- Populated dynamically via JS -->
+            </nav>
+        </aside>
+
+        <!-- Backdrop for mobile sidebar -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-20 hidden md:hidden"></div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto min-w-0">
+            <!-- View 1: Encyclopedia / Article Reader -->
+            <div id="view-encyclopedia" class="max-w-4xl mx-auto">
+                <div id="article-container">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- View 2: Interactive Pro Tools -->
+            <div id="view-tools" class="max-w-5xl mx-auto hidden">
+                <div class="mb-8">
+                    <h1 class="text-2xl md:text-3xl font-bold text-white mb-2 flex items-center gap-3">
+                        <i data-lucide="wrench" class="w-8 h-8 text-[#58a6ff]"></i>
+                        Interactive DevOps & Git Toolkits
+                    </h1>
+                    <p class="text-[#8b949e]">Solve real-world Git nightmares instantly with these production-grade utilities.</p>
+                </div>
+
+                <!-- Tool selector tabs -->
+                <div class="flex flex-wrap gap-2 border-b border-[#30363d] pb-4 mb-6">
+                    <button onclick="switchTool('ohshit')" class="tool-tab px-4 py-2 rounded-lg text-sm font-medium bg-[#238636] text-white flex items-center gap-2 shadow-md">
+                        <i data-lucide="life-buoy" class="w-4 h-4"></i> "Oh Shit, Git!" Emergency Assistant
+                    </button>
+                    <button onclick="switchTool('gitignore')" class="tool-tab px-4 py-2 rounded-lg text-sm font-medium bg-[#161b22] border border-[#30363d] text-[#c9d1d9] hover:border-[#58a6ff] flex items-center gap-2">
+                        <i data-lucide="file-code" class="w-4 h-4 text-[#58a6ff]"></i> .gitignore Generator
+                    </button>
+                    <button onclick="switchTool('conflict')" class="tool-tab px-4 py-2 rounded-lg text-sm font-medium bg-[#161b22] border border-[#30363d] text-[#c9d1d9] hover:border-[#58a6ff] flex items-center gap-2">
+                        <i data-lucide="git-merge" class="w-4 h-4 text-[#f85149]"></i> Conflict Resolver Simulator
+                    </button>
+                    <button onclick="switchTool('actions')" class="tool-tab px-4 py-2 rounded-lg text-sm font-medium bg-[#161b22] border border-[#30363d] text-[#c9d1d9] hover:border-[#58a6ff] flex items-center gap-2">
+                        <i data-lucide="play-circle" class="w-4 h-4 text-[#a371f7]"></i> GitHub Actions YAML Builder
+                    </button>
+                </div>
+
+                <!-- Tool 1: Oh Shit, Git! -->
+                <div id="tool-ohshit" class="tool-content space-y-4">
+                    <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                        <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400"></i>
+                            Select Your Git Catastrophe:
+                        </h2>
+                        <p class="text-sm text-[#8b949e] mb-4">Click your exact scenario to get the bulletproof terminal rescue command instantly.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6" id="ohshit-scenarios">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <div id="ohshit-solution" class="hidden bg-[#0d1117] border border-[#30363d] rounded-xl p-5">
+                            <div class="text-xs font-semibold text-[#8b949e] uppercase tracking-wider mb-2 flex justify-between items-center">
+                                <span>Recommended Rescue Commands</span>
+                                <button onclick="copyToClipboard('ohshit-cmd-text')" class="text-xs text-[#58a6ff] hover:underline flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy commands
+                                </button>
+                            </div>
+                            <pre id="ohshit-cmd-text" class="bg-[#161b22] p-4 rounded-lg text-sm text-[#58a6ff] overflow-x-auto border border-[#30363d]/50 font-mono"></pre>
+                            <p id="ohshit-explanation" class="text-sm text-[#c9d1d9] mt-3"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool 2: .gitignore Generator -->
+                <div id="tool-gitignore" class="tool-content hidden space-y-4">
+                    <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                        <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                            <i data-lucide="file-code" class="w-5 h-5 text-[#58a6ff]"></i>
+                            Multi-Stack .gitignore Builder
+                        </h2>
+                        <p class="text-sm text-[#8b949e] mb-4">Select your languages, frameworks, and operating systems to instantly compile a robust ignore file.</p>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6" id="gitignore-checkboxes">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase text-[#8b949e]">Generated .gitignore Output</span>
+                            <button onclick="copyGitignore()" class="px-3 py-1 bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy to Clipboard
+                            </button>
+                        </div>
+                        <textarea id="gitignore-output" readonly class="w-full h-64 bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-xs font-mono text-[#c9d1d9] focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Tool 3: Conflict Simulator -->
+                <div id="tool-conflict" class="tool-content hidden space-y-4">
+                    <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                        <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                            <i data-lucide="git-merge" class="w-5 h-5 text-red-400"></i>
+                            Interactive Merge Conflict Resolver
+                        </h2>
+                        <p class="text-sm text-[#8b949e] mb-4">Experience how Git marks merge conflicts and practice resolving them safely.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div class="bg-[#0d1117] p-4 rounded-xl border border-blue-500/30">
+                                <span class="text-xs font-semibold text-blue-400 uppercase">Your Branch (HEAD)</span>
+                                <pre class="text-xs font-mono mt-2 text-[#c9d1d9]">function calculateTotal(price) {
+  return price * 1.05; // Added local state tax
+}</pre>
+                            </div>
+                            <div class="bg-[#0d1117] p-4 rounded-xl border border-purple-500/30">
+                                <span class="text-xs font-semibold text-purple-400 uppercase">Incoming Branch (feature/vat)</span>
+                                <pre class="text-xs font-mono mt-2 text-[#c9d1d9]">function calculateTotal(price) {
+  return price * 1.20; // Added EU VAT rate
+}</pre>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0d1117] border border-[#f85149]/30 rounded-xl p-4 mb-4">
+                            <span class="text-xs font-semibold text-red-400 uppercase mb-2 block">Git Conflict File State (`app.js`)</span>
+                            <pre class="font-mono text-xs text-red-300 bg-[#161b22] p-3 rounded-lg overflow-x-auto">function calculateTotal(price) {
+&lt;<<<< HEAD
+  return price * 1.05; // Added local state tax
+========
+  return price * 1.20; // Added EU VAT rate
+&gt;>>>>>> feature/vat
+}</pre>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="resolveConflict('head')" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Accept Current (HEAD)</button>
+                            <button onclick="resolveConflict('incoming')" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">Accept Incoming (feature/vat)</button>
+                            <button onclick="resolveConflict('both')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Keep Both (Combined)</button>
+                        </div>
+
+                        <div id="conflict-result" class="mt-4 hidden p-4 rounded-xl bg-[#0d1117] border border-[#30363d]">
+                            <span class="text-xs font-semibold text-[#2ea043] uppercase block mb-1">Resolved File Output</span>
+                            <pre id="conflict-output-text" class="text-xs font-mono text-[#c9d1d9]"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool 4: GitHub Actions YAML Builder -->
+                <div id="tool-actions" class="tool-content hidden space-y-4">
+                    <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                        <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5 text-[#a371f7]"></i>
+                            CI/CD Workflow YAML Generator
+                        </h2>
+                        <p class="text-sm text-[#8b949e] mb-4">Generate automated testing and deployment workflows for GitHub Actions in seconds.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-[#8b949e] uppercase mb-1">Runtime / Stack</label>
+                                <select id="action-stack" onchange="generateActionsYAML()" class="w-full bg-[#0d1117] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#58a6ff]">
+                                    <option value="python">Python (pytest & flake8)</option>
+                                    <option value="node">Node.js (npm test & build)</option>
+                                    <option value="pages">Static HTML / GitHub Pages</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-[#8b949e] uppercase mb-1">Trigger Event</label>
+                                <select id="action-trigger" onchange="generateActionsYAML()" class="w-full bg-[#0d1117] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#58a6ff]">
+                                    <option value="push">Push to main / master</option>
+                                    <option value="pr">Pull Request</option>
+                                    <option value="both">Push & Pull Request</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-[#8b949e] uppercase mb-1">OS Runner</label>
+                                <select id="action-os" onchange="generateActionsYAML()" class="w-full bg-[#0d1117] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#58a6ff]">
+                                    <option value="ubuntu-latest">Ubuntu Latest</option>
+                                    <option value="macos-latest">macOS Latest</option>
+                                    <option value="windows-latest">Windows Latest</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase text-[#8b949e]">Workflow File (`.github/workflows/ci.yml`)</span>
+                            <button onclick="copyActionsYAML()" class="px-3 py-1 bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy YAML
+                            </button>
+                        </div>
+                        <textarea id="actions-output" readonly class="w-full h-64 bg-[#0d1117] border border-[#30363d] rounded-xl p-4 text-xs font-mono text-[#58a6ff] focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#30363d] bg-[#0d1117] py-6 text-center text-xs text-[#8b949e]">
+        <p>GitCraft Masterclass Encyclopedia & DevOps Toolkit — Built for elite developers & engineers.</p>
+    </footer>
+
+    <!-- JavaScript Data and Application Logic -->
+    <script>
+        // Comprehensive Curriculum Data
+        const articles = [
+            {
+                id: "intro-vcs",
+                title: "1. Git Fundamentals & Architecture",
+                level: "Beginner",
+                category: "Foundations",
+                overview: "Understand how Git differs from older centralized version control systems (SVN, CVS) through decentralized snapshots and cryptographic hashing.",
+                whyItMatters: "Without understanding Git's internal DAG (Directed Acyclic Graph) and snapshot mechanism, commands like reset, rebase, and reflog feel like magic rather than predictable graph manipulation.",
+                steps: [
+                    "Understand that Git stores data as a series of snapshots, not differential changes.",
+                    "Explore the three main states: Modified (working tree), Staged (index), and Committed (.git directory).",
+                    "Examine the SHA-1 / SHA-256 object database inside `.git/objects`."
+                ],
+                syntax: "git init\ngit status\ngit add .\ngit commit -m \"feat: initial commit\"",
+                codeExample: `# Inspecting Git's internal object database\nfind .git/objects -type f`,
+                mistakes: "Thinking `git add` sends code to the remote server. (It only moves changes to the local staging index).",
+                bestPractices: "Make atomic, single-responsibility commits with conventional commit messages (e.g., `feat:`, `fix:`, `refactor:`)."
+            },
+            {
+                id: "config-auth",
+                title: "2. Installation, SSH Keys & Global Config",
+                level: "Beginner",
+                category: "Foundations",
+                overview: "Set up your developer identity, secure SSH authentication with GitHub, and configure credential helpers.",
+                whyItMatters: "Password authentication with GitHub is deprecated. Setting up SSH keys or Personal Access Tokens (PAT) with GPG signing ensures secure, verified authorship for enterprise and open-source contributions.",
+                steps: [
+                    "Configure global username and email matching your GitHub profile.",
+                    "Generate an Ed25519 SSH key pair (`ssh-keygen -t ed25519 -c \"email@example.com\"`).",
+                    "Add your public key to your GitHub account settings."
+                ],
+                syntax: "git config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\nssh -T git@github.com",
+                codeExample: `# Generate secure Ed25519 SSH Key\nssh-keygen -t ed25519 -C \"dev@gitcraft.io\"\n\n# Verify connection\nssh -T git@github.com`,
+                mistakes: "Using different emails across machines without configuring local repo overrides.",
+                bestPractices: "Always use Ed25519 for SSH keys instead of older RSA algorithms for superior security and speed."
+            },
+            {
+                id: "staging-commits",
+                title: "3. The Staging Area & Commit Lifecycle",
+                level: "Beginner",
+                category: "Foundations",
+                overview: "Master selective staging (`git add -p`), viewing diffs, and crafting pristine commit histories.",
+                whyItMatters: "The staging area (Index) is Git's secret weapon. It allows you to curate exactly what goes into your next commit without committing unrelated experimental debug lines.",
+                steps: [
+                    "Use `git add -p` (patch mode) to review changes hunk by hunk.",
+                    "Check differences between working directory and staging area with `git diff`.",
+                    "Amend your last commit if you forgot a small typo using `git commit --amend`."
+                ],
+                syntax: "git add -p\ngit diff --staged\ngit commit --amend -m \"fix: correct typo in auth module\"",
+                codeExample: `# Interactive patch staging allows cherry-picking lines\ngit add --patch`,
+                mistakes: "Running `git add .` blindly and committing accidental API keys or build artifacts.",
+                bestPractices: "Always run `git diff --staged` right before committing to verify your payload."
+            },
+            {
+                id: "branching-merging",
+                title: "4. Branching, Merging & Rebase Strategies",
+                level: "Intermediate",
+                category: "Branching",
+                overview: "Master branch creation, fast-forward vs 3-way merges, and when to use merge vs rebase.",
+                whyItMatters: "Branches are lightweight movable pointers to commits. Efficient branching models (GitFlow, Trunk-Based Development) keep teams unblocked and codebases stable.",
+                steps: [
+                    "Create and switch to a new feature branch (`git switch -c feature/login`).",
+                    "Merge features back into main using `git merge --no-ff` to preserve branch history.",
+                    "Understand rebase mechanics for linear history."
+                ],
+                syntax: "git switch -c feature/auth\ngit merge main\ngit push -u origin feature/auth",
+                codeExample: `# Create branch and track remote in one command\ngit checkout -b feature/payments`,
+                mistakes: "Merging upstream master into feature branches endlessly instead of rebasing cleanly.",
+                bestPractices: "Use descriptive branch prefixes like `feat/`, `bugfix/`, `hotfix/`, and `chore/`."
+            },
+            {
+                id: "interactive-rebase",
+                title: "5. Advanced Rebasing & History Rewriting",
+                level: "Advanced",
+                category: "Branching",
+                overview: "Clean up messy commit histories using interactive rebase (`git rebase -i`), squashing, and reordering.",
+                whyItMatters: "Before opening a Pull Request, senior engineers clean up 20 trial-and-error commits ('fixed typo', 'test again', 'ooops') into 1 or 2 pristine semantic commits.",
+                steps: [
+                    "Start an interactive rebase for the last N commits (`git rebase -i HEAD~4`).",
+                    "Use `squash` or `fixup` to merge wip commits into meaningful milestones.",
+                    "Force push safely using `git push --force-with-lease`."
+                ],
+                syntax: "git rebase -i HEAD~5\ngit push origin feature/branch --force-with-lease",
+                codeExample: `# Interactive rebase commands:\n# p, pick = use commit\n# s, squash = meld into previous commit\n# r, reword = change commit message`,
+                mistakes: "Rebasing shared public branches (like `main`) that other developers are actively working on.",
+                bestPractices: "Always use `--force-with-lease` instead of `--force` to prevent overwriting coworker's remote commits."
+            },
+            {
+                id: "remote-workflows",
+                title: "6. Remote Workflows, Forks & Pull Requests",
+                level: "Intermediate",
+                category: "Collaboration",
+                overview: "Master remote tracking, upstream syncs, Fork & Pull Request workflows, and code review etiquette.",
+                whyItMatters: "Open source and enterprise teams rely entirely on distributed remotes. Knowing how to sync forks and handle upstream conflicts is mandatory.",
+                steps: [
+                    "Add an upstream remote for forked repositories (`git remote add upstream ...`).",
+                    "Fetch and merge upstream changes without losing local work.",
+                    "Open Pull Requests with comprehensive descriptions and checklists."
+                ],
+                syntax: "git remote add upstream https://github.com/org/repo.git\ngit fetch upstream\ngit merge upstream/main",
+                codeExample: `# Sync your fork with official upstream\ngit fetch upstream\ngit checkout main\ngit merge upstream/main\ngit push origin main`,
+                mistakes: "Working directly on the `main` fork branch without creating isolated feature branches.",
+                bestPractices: "Keep your fork's `main` branch clean and synced exclusively with upstream `main`."
+            },
+            {
+                id: "emergency-time-travel",
+                title: "7. Emergency Git & Time Travel (Reflog & Bisect)",
+                level: "Advanced",
+                category: "Troubleshooting",
+                overview: "Rescue lost code using `git reflog`, binary search regressions with `git bisect`, and undoing catastrophic mistakes.",
+                whyItMatters: "Git never truly deletes anything immediately. Knowing `reflog` makes you look like a wizard when someone accidentally deletes a branch or runs a destructive reset.",
+                steps: [
+                    "View all head movements using `git reflog`.",
+                    "Recover a detached or deleted commit hash (`git checkout -b recovered-branch <hash>`).",
+                    "Use `git bisect` to find the exact commit that introduced a bug."
+                ],
+                syntax: "git reflog\ngit reset --hard HEAD@{2}\ngit bisect start\ngit bisect bad\ngit bisect good v1.0",
+                codeExample: `# Find exact commit introducing bug via binary search\ngit bisect start\ngit bisect bad          # Current version is broken\ngit bisect good v1.0.0   # Last known good release`,
+                mistakes: "Panicking and deleting the `.git` folder when a merge goes wrong.",
+                bestPractices: "Remember the golden rule: As long as you committed it, `git reflog` can recover it."
+            },
+            {
+                id: "advanced-arsenal",
+                title: "8. Cherry-Picking, Submodules & Tags",
+                level: "Advanced",
+                category: "DevOps",
+                overview: "Port specific commits across branches with `git cherry-pick`, manage releases with annotated tags and SemVer.",
+                whyItMatters: "Hotfixes often need to be applied to both production release branches and main development branches without merging entire feature sets.",
+                steps: [
+                    "Cherry-pick a specific commit hash into your current branch (`git cherry-pick <hash>`).",
+                    "Create annotated release tags (`git tag -a v1.2.0 -m \"Release v1.2.0\"`).",
+                    "Push tags to remote (`git push origin --tags`)."
+                ],
+                syntax: "git cherry-pick a1b2c3d\ngit tag -a v2.0.0 -m \"Production v2.0.0\"\ngit push origin --tags",
+                codeExample: `# Apply a bugfix commit from main into release branch\ngit checkout release/v1\ngit cherry-pick 7f89c21`,
+                mistakes: "Cherry-picking commits with complex dependency changes resulting in excessive merge conflicts.",
+                bestPractices: "Use Semantic Versioning (SemVer: `MAJOR.MINOR.PATCH`) for all release tags."
+            },
+            {
+                id: "github-actions-cicd",
+                title: "9. GitHub Actions CI/CD & Automation",
+                level: "Advanced",
+                category: "DevOps",
+                overview: "Build powerful continuous integration and deployment pipelines with GitHub Actions workflows.",
+                whyItMatters: "Automated testing, linting, security scanning, and deployment on every push prevent bugs from reaching production.",
+                steps: [
+                    "Create `.github/workflows/ci.yml` in your repository.",
+                    "Configure triggers (`push`, `pull_request`) and runner environments (`ubuntu-latest`).",
+                    "Add build, test, and deploy steps."
+                ],
+                syntax: "name: CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Run Tests\n        run: npm test",
+                codeExample: `# GitHub Actions workflow snippet\njobs:\n  lint-and-test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      - run: npm ci\n      - run: npm test`,
+                mistakes: "Hardcoding sensitive API tokens and passwords directly in workflow YAML files instead of GitHub Secrets.",
+                bestPractices: "Always pin GitHub Action versions to specific commit SHAs or immutable tags (e.g., `@v4.1.0`) for supply chain security."
+            }
+        ];
+
+        // State Management
+        let currentArticleId = "intro-vcs";
+        let currentLevelFilter = "all";
+        let completedArticles = JSON.parse(localStorage.getItem("gitcraft_completed") || "[]");
+
+        // Initialize App
+        document.addEventListener("DOMContentLoaded", () => {
+            renderArticleList();
+            loadArticle(currentArticleId);
+            updateProgressCounter();
+            initTools();
+            setupSearch();
+            lucide.createIcons();
+
+            // Mobile sidebar toggle
+            document.getElementById("sidebar-toggle").addEventListener("click", () => {
+                const sidebar = document.getElementById("sidebar");
+                const backdrop = document.getElementById("sidebar-backdrop");
+                sidebar.classList.toggle("-translate-x-full");
+                backdrop.classList.toggle("hidden");
+            });
+
+            document.getElementById("sidebar-backdrop").addEventListener("click", () => {
+                document.getElementById("sidebar").classList.add("-translate-x-full");
+                document.getElementById("sidebar-backdrop").classList.add("hidden");
+            });
+        });
+
+        // Switch Main Views (Encyclopedia vs Tools)
+        function switchView(viewName) {
+            const enc = document.getElementById("view-encyclopedia");
+            const tools = document.getElementById("view-tools");
+            const tabs = document.querySelectorAll(".sidebar-tab");
+
+            tabs.forEach(t => t.classList.remove("active", "bg-[#161b22]", "text-white"));
+            tabs.forEach(t => t.classList.add("text-[#8b949e]"));
+
+            if (viewName === "encyclopedia") {
+                enc.classList.remove("hidden");
+                tools.classList.add("hidden");
+                document.querySelector('[data-view="encyclopedia"]').classList.add("active", "bg-[#161b22]", "text-white");
+                document.querySelector('[data-view="encyclopedia"]').classList.remove("text-[#8b949e]");
+            } else {
+                tools.classList.remove("hidden");
+                enc.classList.add("hidden");
+                document.querySelector('[data-view="tools"]').classList.add("active", "bg-[#161b22]", "text-white");
+                document.querySelector('[data-view="tools"]').classList.remove("text-[#8b949e]");
+            }
+            lucide.createIcons();
+            // Close mobile sidebar if open
+            document.getElementById("sidebar").classList.add("-translate-x-full");
+            document.getElementById("sidebar-backdrop").classList.add("hidden");
+        }
+
+        // Render Sidebar Article List
+        function renderArticleList() {
+            const navList = document.getElementById("article-nav-list");
+            navList.innerHTML = "";
+
+            const filtered = articles.filter(a => currentLevelFilter === "all" || a.level === currentLevelFilter);
+
+            filtered.forEach(article => {
+                const isCompleted = completedArticles.includes(article.id);
+                const isActive = article.id === currentArticleId;
+
+                const btn = document.createElement("button");
+                btn.className = `w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-between group ${
+                    isActive ? "bg-[#238636]/10 text-white border border-[#238636]/40 shadow-sm" : "text-[#8b949e] hover:text-white hover:bg-[#161b22]"
+                }`;
+                btn.onclick = () => {
+                    currentArticleId = article.id;
+                    switchView("encyclopedia");
+                    loadArticle(article.id);
+                    renderArticleList();
+                };
+
+                const levelColor = article.level === "Beginner" ? "text-emerald-400 bg-emerald-500/10" : "text-purple-400 bg-purple-500/10";
+
+                btn.innerHTML = `
+                    <div class="flex items-center space-x-2.5 truncate pr-2">
+                        <i data-lucide="${isCompleted ? 'check-circle-2' : 'circle'}" class="w-4 h-4 shrink-0 ${isCompleted ? 'text-[#2ea043]' : 'text-[#8b949e]'}"></i>
+                        <span class="truncate">${article.title}</span>
+                    </div>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded ${levelColor} shrink-0">${article.level}</span>
+                `;
+                navList.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        // Filter Level
+        function filterLevel(level) {
+            currentLevelFilter = level;
+            document.querySelectorAll(".level-btn").forEach(b => {
+                b.classList.remove("border-[#58a6ff]", "bg-[#1f6feb]/20", "text-white");
+                if (b.getAttribute("data-level") === level) {
+                    b.classList.add("border-[#58a6ff]", "bg-[#1f6feb]/20", "text-white");
+                }
+            });
+            document.getElementById("level-filter-badge").innerText = level === "all" ? "All Levels" : level;
+            renderArticleList();
+        }
+
+        // Load Article into Reader
+        function loadArticle(id) {
+            const article = articles.find(a => a.id === id);
+            if (!article) return;
+
+            const isCompleted = completedArticles.includes(id);
+            const container = document.getElementById("article-container");
+
+            container.innerHTML = `
+                <div class="bg-[#161b22] border border-[#30363d] rounded-2xl p-6 sm:p-8 shadow-xl mb-8">
+                    <!-- Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-[#30363d] text-[#c9d1d9] font-medium">${article.category}</span>
+                            <span class="text-xs px-2.5 py-1 rounded-full ${article.level === 'Beginner' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-purple-500/10 text-purple-400 border border-purple-500/30'} font-medium">${article.level}</span>
+                        </div>
+                        <button onclick="toggleComplete('${article.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                            isCompleted ? 'bg-[#238636] text-white shadow-md shadow-green-900/30' : 'bg-[#21262d] border border-[#30363d] text-[#c9d1d9] hover:border-[#58a6ff]'
+                        }">
+                            <i data-lucide="${isCompleted ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                            ${isCompleted ? 'Completed' : 'Mark as Completed'}
+                        </button>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight">${article.title}</h1>
+                    <p class="text-base text-[#c9d1d9] leading-relaxed mb-6 font-normal">${article.overview}</p>
+
+                    <!-- Why it matters -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-4 mb-6">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#58a6ff] mb-2 flex items-center gap-1.5">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Why It Matters
+                        </h3>
+                        <p class="text-sm text-[#8b949e] leading-relaxed">${article.whyItMatters}</p>
+                    </div>
+
+                    <!-- Step-by-Step Instructions -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-3 flex items-center gap-2">
+                            <i data-lucide="list-ordered" class="w-4 h-4 text-[#2ea043]"></i> Step-by-Step Implementation
+                        </h3>
+                        <ol class="space-y-2">
+                            ${article.steps.map((step, idx) => `
+                                <li class="flex items-start space-x-3 text-sm text-[#c9d1d9] bg-[#0d1117]/60 p-3 rounded-lg border border-[#30363d]/50">
+                                    <span class="w-5 h-5 rounded-full bg-[#21262d] border border-[#30363d] flex items-center justify-center text-xs font-semibold text-[#58a6ff] shrink-0 mt-0.5">${idx + 1}</span>
+                                    <span>${step}</span>
+                                </li>
+                            `).join('')}
+                        </ol>
+                    </div>
+
+                    <!-- Syntax / Terminal Commands -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-white flex items-center gap-2">
+                                <i data-lucide="terminal" class="w-4 h-4 text-purple-400"></i> Key Syntax & Commands
+                            </h3>
+                            <button onclick="copySnippet('syntax-code-${article.id}')" class="text-xs text-[#58a6ff] hover:underline flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy commands
+                            </button>
+                        </div>
+                        <pre id="syntax-code-${article.id}" class="bg-[#0d1117] border border-[#30363d] p-4 rounded-xl text-xs sm:text-sm font-mono text-[#58a6ff] overflow-x-auto">${article.syntax}</pre>
+                    </div>
+
+                    <!-- Code Example -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-2 flex items-center gap-2">
+                            <i data-lucide="code" class="w-4 h-4 text-emerald-400"></i> Practical Example
+                        </h3>
+                        <pre class="bg-[#0d1117] border border-[#30363d] p-4 rounded-xl text-xs sm:text-sm font-mono text-[#c9d1d9] overflow-x-auto">${article.codeExample}</pre>
+                    </div>
+
+                    <!-- Common Mistakes & Best Practices Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#30363d]">
+                        <div class="bg-red-500/5 border border-red-500/20 rounded-xl p-4">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-red-400 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="alert-octagon" class="w-4 h-4"></i> Common Mistake
+                            </h4>
+                            <p class="text-xs text-[#c9d1d9] leading-relaxed">${article.mistakes}</p>
+                        </div>
+                        <div class="bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-4">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i> Pro Best Practice
+                            </h4>
+                            <p class="text-xs text-[#c9d1d9] leading-relaxed">${article.bestPractices}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Footer (Next / Prev) -->
+                <div class="flex justify-between items-center pb-12">
+                    <button onclick="navigateArticle(-1)" class="px-4 py-2 rounded-lg bg-[#161b22] border border-[#30363d] text-sm font-medium hover:border-[#58a6ff] text-white flex items-center gap-2 transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Previous Chapter
+                    </button>
+                    <button onclick="navigateArticle(1)" class="px-4 py-2 rounded-lg bg-[#238636] hover:bg-[#2ea043] text-sm font-semibold text-white flex items-center gap-2 transition-all shadow-md">
+                        Next Chapter <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toggle Article Completion
+        function toggleComplete(id) {
+            if (completedArticles.includes(id)) {
+                completedArticles = completedArticles.filter(item => item !== id);
+                showToast("Article marked incomplete", "info");
+            } else {
+                completedArticles.push(id);
+                showToast("Chapter completed! 🎉", "success");
+            }
+            localStorage.setItem("gitcraft_completed", JSON.stringify(completedArticles));
+            updateProgressCounter();
+            loadArticle(id);
+            renderArticleList();
+        }
+
+        function updateProgressCounter() {
+            document.getElementById("progress-counter").innerText = `${completedArticles.length}/${articles.length}`;
+        }
+
+        function navigateArticle(direction) {
+            const filtered = articles.filter(a => currentLevelFilter === "all" || a.level === currentLevelFilter);
+            const currentIndex = filtered.findIndex(a => a.id === currentArticleId);
+            const newIndex = currentIndex + direction;
+            if (newIndex >= 0 && newIndex < filtered.length) {
+                currentArticleId = filtered[newIndex].id;
+                loadArticle(currentArticleId);
+                renderArticleList();
+            }
+        }
+
+        // Toast Notification helper
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2 transition-all transform translate-y-2 opacity-0 ${
+                type === 'success' ? 'bg-[#161b22] border-[#238636] text-white' : 'bg-[#161b22] border-[#30363d] text-[#c9d1d9]'
+            }`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle-2' : 'info'}" class="w-4 h-4 ${type === 'success' ? 'text-[#2ea043]' : 'text-[#58a6ff]'}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add("translate-y-2", "opacity-0");
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Copied to clipboard!");
+            });
+        }
+
+        function copySnippet(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Commands copied!");
+            });
+        }
+
+        // ================= INTERACTIVE TOOLS LOGIC =================
+        
+        function switchTool(toolId) {
+            document.querySelectorAll(".tool-content").forEach(el => el.classList.add("hidden"));
+            document.querySelectorAll(".tool-tab").forEach(t => {
+                t.classList.remove("bg-[#238636]", "text-white", "shadow-md");
+                t.classList.add("bg-[#161b22]", "border", "border-[#30363d]", "text-[#c9d1d9]");
+            });
+
+            document.getElementById(`tool-${toolId}`).classList.remove("hidden");
+            event.currentTarget.classList.add("bg-[#238636]", "text-white", "shadow-md");
+            event.currentTarget.classList.remove("bg-[#161b22]", "border", "border-[#30363d]", "text-[#c9d1d9]");
+            lucide.createIcons();
+        }
+
+        // 1. Oh Shit, Git! Scenarios
+        const ohShitScenarios = [
+            {
+                title: "Committed to main by mistake!",
+                cmd: "git checkout -b feature/correct-branch\ngit checkout main\ngit reset --hard HEAD~1",
+                explanation: "Creates a new branch containing your accidental commits, then rewinds your local main branch back one commit."
+            },
+            {
+                title: "Undo my last commit but keep changes in working dir",
+                cmd: "git reset --soft HEAD~1",
+                explanation: "Undoes the commit while leaving all your modified files in the staging area ready to re-edit."
+            },
+            {
+                title: "I need to undo uncommitted changes completely",
+                cmd: "git restore . && git clean -fd",
+                explanation: "Discards all local modifications in tracked files and deletes untracked files and folders."
+            },
+            {
+                title: "Modify my very last commit message",
+                cmd: "git commit --amend -m \"docs: update correct commit message\"",
+                explanation: "Replaces the previous commit message with your new input without creating an extra commit."
+            },
+            {
+                title: "Accidentally deleted a branch and need it back",
+                cmd: "git reflog\ngit checkout -b restored-branch <commit-hash>",
+                explanation: "Finds the orphaned commit hash via reflog and recreates a working branch from it."
+            }
+        ];
+
+        function initTools() {
+            // Oh shit scenarios
+            const scContainer = document.getElementById("ohshit-scenarios");
+            scContainer.innerHTML = ohShitScenarios.map((sc, idx) => `
+                <button onclick="selectOhShit(${idx})" class="text-left p-4 rounded-xl bg-[#0d1117] border border-[#30363d] hover:border-[#58a6ff] transition-all group flex items-start space-x-3">
+                    <span class="w-6 h-6 rounded-full bg-[#161b22] border border-[#30363d] flex items-center justify-center text-xs text-[#58a6ff] font-semibold shrink-0 group-hover:bg-[#58a6ff] group-hover:text-white transition-colors">${idx + 1}</span>
+                    <span class="text-sm font-medium text-white">${sc.title}</span>
+                </button>
+            `).join('');
+
+            // Gitignore checkboxes
+            const giContainer = document.getElementById("gitignore-checkboxes");
+            const stacks = ['Python', 'NodeJS', 'React', 'Java', 'MacOS', 'Windows', 'VisualStudioCode', 'Docker'];
+            giContainer.innerHTML = stacks.map(stack => `
+                <label class="flex items-center space-x-2.5 p-3 rounded-lg bg-[#0d1117] border border-[#30363d] cursor-pointer hover:border-[#58a6ff] transition-all text-sm">
+                    <input type="checkbox" value="${stack}" onchange="generateGitignore()" class="gi-check rounded bg-[#161b22] border-[#30363d] text-[#238636] focus:ring-0">
+                    <span class="text-white">${stack}</span>
+                </label>
+            `).join('');
+            generateGitignore();
+            generateActionsYAML();
+        }
+
+        function selectOhShit(idx) {
+            const sc = ohShitScenarios[idx];
+            document.getElementById("ohshit-solution").classList.remove("hidden");
+            document.getElementById("ohshit-cmd-text").innerText = sc.cmd;
+            document.getElementById("ohshit-explanation").innerText = sc.explanation;
+        }
+
+        // 2. .gitignore templates
+        const gitignoreTemplates = {
+            Python: "__pycache__/\n*.py[cod]\n*$py.class\nvenv/\n.env\n.pytest_cache/\n",
+            NodeJS: "node_modules/\nnpm-debug.log*\nyarn-error.log\n.pnpm-debug.log*\n",
+            React: "build/\ndist/\n.env.local\n.env.development.local\n",
+            Java: "*.class\n*.log\n*.ctxt\n.gradle/\nbuild/\ntarget/\n",
+            MacOS: ".DS_Store\n.AppleDouble\n.LSOverride\nIcon\n",
+            Windows: "Thumbs.db\nehthumbs.db\nDesktop.ini\n$RECYCLE.BIN/\n",
+            VisualStudioCode: ".vscode/*\n!.vscode/settings.json\n!.vscode/tasks.json\n",
+            Docker: ".dockerignore\n"
+        };
+
+        function generateGitignore() {
+            const checked = document.querySelectorAll(".gi-check:checked");
+            let result = "# Generated by GitCraft .gitignore Builder\n\n";
+            checked.forEach(box => {
+                if (gitignoreTemplates[box.value]) {
+                    result += `# --- ${box.value} ---\n` + gitignoreTemplates[box.value] + "\n";
+                }
+            });
+            document.getElementById("gitignore-output").value = result;
+        }
+
+        function copyGitignore() {
+            const text = document.getElementById("gitignore-output").value;
+            navigator.clipboard.writeText(text).then(() => showToast(".gitignore copied to clipboard!"));
+        }
+
+        // 3. Conflict Simulator
+        function resolveConflict(choice) {
+            const resultBox = document.getElementById("conflict-result");
+            const outputText = document.getElementById("conflict-output-text");
+            resultBox.classList.remove("hidden");
+
+            if (choice === 'head') {
+                outputText.innerText = `function calculateTotal(price) {\n  return price * 1.05; // Added local state tax\n}`;
+            } else if (choice === 'incoming') {
+                outputText.innerText = `function calculateTotal(price) {\n  return price * 1.20; // Added EU VAT rate\n}`;
+            } else {
+                outputText.innerText = `function calculateTotal(price) {\n  return price * 1.25; // Combined local & VAT tax model\n}`;
+            }
+            showConflictSuccess();
+        }
+
+        function showConflictSuccess() {
+            showToast("Conflict resolved successfully! Ready to commit.");
+        }
+
+        // 4. GitHub Actions YAML Builder
+        const actionsTemplates = {
+            python: `name: Python CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: \${{ matrix.os }}\n    strategy:\n      matrix:\n        os: [ubuntu-latest]\n        python-version: ["3.10", "3.11", "3.12"]\n    steps:\n      - uses: actions/checkout@v4\n      - name: Set up Python\n        uses: actions/setup-python@v5\n        with:\n          python-version: \${{ matrix.python-version }}\n      - name: Install Dependencies\n        run: |\n          python -m pip install --upgrade pip\n          pip install pytest flake8\n      - name: Run Tests\n        run: pytest`,
+            node: `name: Node.js CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: \${{ matrix.os }}\n    strategy:\n      matrix:\n        node-version: [18.x, 20.x]\n    steps:\n      - uses: actions/checkout@v4\n      - name: Use Node.js \${{ matrix.node-version }}\n        uses: actions/setup-node@v4\n        with:\n          node-version: \${{ matrix.node-version }}\n      - run: npm ci\n      - run: npm test`,
+            pages: `name: Deploy Static to GitHub Pages\non:\n  push:\n    branches: [ "main" ]\npermissions:\n  contents: read\n  pages: write\n  id-token: write\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/configure-pages@v4\n      - uses: actions/upload-pages-artifact@v3\n        with:\n          path: '.'\n      - uses: actions/deploy-pages@v4`
+        };
+
+        function generateActionsYAML() {
+            const stack = document.getElementById("action-stack").value;
+            const trigger = document.getElementById("action-trigger").value;
+            const os = document.getElementById("action-os").value;
+
+            let yaml = actionsTemplates[stack];
+            yaml = yaml.replace("runs-on: ubuntu-latest", `runs-on: ${os}`);
+            
+            if (trigger === 'push') {
+                yaml = yaml.replace("on: [push, pull_request]", "on:\n  push:\n    branches: [ \"main\", \"master\" ]");
+            } else if (trigger === 'pr') {
+                yaml = yaml.replace("on: [push, pull_request]", "on:\n  pull_request:\n    branches: [ \"main\", \"master\" ]");
+            }
+
+            document.getElementById("actions-output").value = yaml;
+        }
+
+        function copyActionsYAML() {
+            const text = document.getElementById("actions-output").value;
+            navigator.clipboard.writeText(text).then(() => showToast("GitHub Actions workflow YAML copied!"));
+        }
+
+        // Global Search
+        function setupSearch() {
+            const searchInput = document.getElementById("global-search");
+            searchInput.addEventListener("input", (e) => {
+                const query = e.target.value.toLowerCase();
+                if (!query) {
+                    renderArticleList();
+                    return;
+                }
+                const matched = articles.filter(a => 
+                    a.title.toLowerCase().includes(query) || 
+                    a.overview.toLowerCase().includes(query) ||
+                    a.syntax.toLowerCase().includes(query)
+                );
+                
+                if (matched.length > 0) {
+                    currentArticleId = matched[0].id;
+                    switchView("encyclopedia");
+                    loadArticle(currentArticleId);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
